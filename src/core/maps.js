@@ -121,10 +121,17 @@ export function createDisplacementMap({ width, height, radius, bezelWidth, profi
  * Per pixel with outward normal n and t = dist / bezelWidth:
  *   key     = max(0, n·L)^3               lit side
  *   back    = 0.6 · max(0, -n·L)^3        weaker highlight on the opposite side
- *   ambient = 0.1                         faint rim everywhere
- *   falloff = 0.65·exp(-dist / 1.5px) + 0.35·(1 - t)^2    sharp rim line + soft glow, 0 at t ≥ 1
- *   alpha   = intensity · coverage · falloff · (key + back + ambient)
+ *   light   = intensity · coverage · falloff · (key + back + ambient)
+ *   falloff = 0.65·exp(-dist / rimWidth) + 0.35·(1 - t)^2   sharp rim line + soft glow, 0 at t ≥ 1
+ *   rimLine = intensity · coverage · ambientLine · exp(-dist / rimWidth)   even bright edge all round
  * coverage = clamp(dist + 0.5, 0, 1) antialiases the silhouette.
+ *
+ * Optional inner shade (thick glass looks darker just inside the rim, where the
+ * steep bezel bends in light from far away and reflects some of it):
+ *   shade   = shadeAmount · bump(t) · (1 - 0.6·key)
+ *   bump    = max(0, 1 - ((t - tc) / hw)^2)^2,  tc = min(0.45, 10px/bezel), hw = min(0.35, 8px/bezel)
+ * value = light + rimLine - shade. value > 0 → white with alpha = value,
+ * value < 0 → black with alpha = -value.
  *
  * @param {object} o
  * @param {number} o.width CSS px
@@ -134,10 +141,17 @@ export function createDisplacementMap({ width, height, radius, bezelWidth, profi
  * @param {number} [o.lightAngle=-45] degrees, clockwise from top
  * @param {number} [o.intensity=1]
  * @param {number} [o.dpr=1]
+ * @param {number} [o.ambient=0.1] directional-independent share of the highlight
+ * @param {number} [o.rimLine=0] extra even rim line all round (clear glass ≈ 0.5)
+ * @param {number} [o.rimWidth=1.5] px, decay length of the rim line
+ * @param {number} [o.shade=0] strength of the dark band inside the rim (clear glass ≈ 0.2)
  * @returns {string} PNG data URL
  */
-export function createSpecularMap({ width, height, radius, bezelWidth, lightAngle = -45, intensity = 1, dpr = 1 }) {
-  const key = [width, height, radius, bezelWidth, lightAngle, intensity, dpr].join('|');
+export function createSpecularMap({
+  width, height, radius, bezelWidth, lightAngle = -45, intensity = 1, dpr = 1,
+  ambient = 0.1, rimLine = 0, rimWidth = 1.5, shade = 0,
+}) {
+  const key = [width, height, radius, bezelWidth, lightAngle, intensity, dpr, ambient, rimLine, rimWidth, shade].join('|');
   const hit = specCache.get(key);
   if (hit) return hit;
 
@@ -154,14 +168,25 @@ export function createSpecularMap({ width, height, radius, bezelWidth, lightAngl
       const key = Math.pow(Math.max(0, nl), 3);
       const back = 0.6 * Math.pow(Math.max(0, -nl), 3);
       const u = 1 - Math.max(0, t);
-      const falloff = 0.65 * Math.exp(-dist / 1.5) + 0.35 * u * u;
+      const line = Math.exp(-dist / rimWidth);
+      const falloff = 0.65 * line + 0.35 * u * u;
       const coverage = Math.min(1, Math.max(0, s.dist + 0.5));
-      alpha = intensity * coverage * falloff * (key + back + 0.1);
+      alpha = intensity * coverage * (falloff * (key + back + ambient) + rimLine * line);
+      if (shade > 0) {
+        // Band sits a fixed few px inside the rim (not mid-bezel), so wide bezels
+        // such as a whole round lens don't get a dark ring through their middle.
+        const tc = Math.min(0.45, 10 / bw);
+        const hw = Math.min(0.35, 8 / bw);
+        const q = (t - tc) / hw;
+        const bump = Math.max(0, 1 - q * q);
+        alpha -= shade * bump * bump * (1 - 0.6 * key);
+      }
     }
-    d[o] = 255;
-    d[o + 1] = 255;
-    d[o + 2] = 255;
-    d[o + 3] = Math.round(255 * Math.min(1, Math.max(0, alpha)));
+    const c = alpha >= 0 ? 255 : 0;
+    d[o] = c;
+    d[o + 1] = c;
+    d[o + 2] = c;
+    d[o + 3] = Math.round(255 * Math.min(1, Math.abs(alpha)));
   });
   return remember(specCache, key, url);
 }

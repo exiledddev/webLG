@@ -36,6 +36,9 @@ export const DEFAULTS = Object.freeze({
   specular: 0.5,
   lightAngle: -45,
   chromatic: 0,
+  rimAmbient: 0.1,
+  rimLine: 0,
+  shade: 0,
 });
 
 function el(name, attrs, parent) {
@@ -119,7 +122,10 @@ export function buildFilter(o) {
   el('feColorMatrix', { in: 'refracted', type: 'saturate', values: p.saturation, result: 'saturated' }, filter);
 
   if (p.specular > 0) {
-    const spec = createSpecularMap({ width, height, radius, bezelWidth, lightAngle: p.lightAngle, intensity: 1, dpr });
+    const spec = createSpecularMap({
+      width, height, radius, bezelWidth, lightAngle: p.lightAngle, intensity: 1, dpr,
+      ambient: p.rimAmbient, rimLine: p.rimLine, shade: p.shade,
+    });
     image(filter, 'specMap', spec, width, height);
     const ct = el('feComponentTransfer', { in: 'specMap', result: 'specLayer' }, filter);
     el('feFuncA', { type: 'linear', slope: p.specular, intercept: 0 }, ct);

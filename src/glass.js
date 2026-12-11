@@ -16,10 +16,12 @@ export const defaults = Object.freeze({
   ior: 1.5,
   surface: 'convexSquircle',
   blur: null, // null = scale with size (crisp on small controls, frostier on big cards)
-  saturation: 1.6,
-  specular: 0.6,
+  saturation: null, // null = material default
+  specular: null,
   lightAngle: -45,
-  chromatic: 0,
+  chromatic: null,
+  material: null, // null = nearest [data-lg-material] ancestor, else 'clear' | 'frosted'
+  shade: null,
   tint: null,
   tone: null, // null = inherit from ancestors | 'auto' | 'light' | 'dark'
   radius: null, // px; null = read computed border-radius
@@ -43,6 +45,8 @@ const ATTRS = {
   'data-lg-specular': ['specular', num],
   'data-lg-light-angle': ['lightAngle', num],
   'data-lg-chromatic': ['chromatic', num],
+  'data-lg-material': ['material', str],
+  'data-lg-shade': ['shade', num],
   'data-lg-tint': ['tint', str],
   'data-lg-radius': ['radius', num],
   'data-lg-luminance': ['backdropLuminance', num],
@@ -161,15 +165,56 @@ export function applyGlass(el, options = {}) {
     return { w, h, r };
   }
 
+  /**
+   * Material presets. 'clear' (default since 0.2) is thick, nearly untinted glass:
+   * a wide bezel that bends the backdrop hard, almost no blur, a bright even rim
+   * line and a faint dark band just inside it. 'frosted' is the 0.1 look: thinner
+   * bezel, more blur and saturation, light rim.
+   */
+  function material() {
+    if (opts.material) return opts.material;
+    const host = el.closest('[data-lg-material]');
+    return (host && host.getAttribute('data-lg-material')) || 'clear';
+  }
+
+  const MATERIALS = {
+    clear: (minSide, isRound) => {
+      const bezel = isRound ? minSide / 2 - 1 : Math.min(minSide * 0.4, 36);
+      return {
+        bezel,
+        thickness: Math.min(Math.max(bezel * 3, 24), 120),
+        blur: Math.round(Math.min(Math.max((minSide - 60) / 60, 0.3), 1.5) * 10) / 10,
+        saturation: 1.15,
+        specular: 0.95,
+        chromatic: 0.06,
+        rimAmbient: 0.35,
+        rimLine: 0.55,
+        shade: 0.15,
+      };
+    },
+    frosted: (minSide) => {
+      const bezel = Math.min(minSide * 0.3, 26);
+      return {
+        bezel,
+        thickness: Math.min(Math.max(bezel * 2.2, 18), 60),
+        blur: Math.round(Math.min(Math.max((minSide - 40) / 25, 0.5), 5) * 10) / 10,
+        saturation: 1.6,
+        specular: 0.6,
+        chromatic: 0,
+        rimAmbient: 0.1,
+        rimLine: 0,
+        shade: 0,
+      };
+    },
+  };
+
   function filterParams(w, h, r) {
     const minSide = Math.min(w, h);
-    let bezel = opts.bezelWidth;
-    if (bezel == null) bezel = Math.round(Math.min(minSide * 0.3, 26));
+    const isRound = Math.abs(w - h) <= 1 && r >= minSide / 2 - 1;
+    const m = (MATERIALS[material()] || MATERIALS.clear)(minSide, isRound);
+    let bezel = opts.bezelWidth ?? Math.round(m.bezel);
     bezel = Math.max(1, Math.min(bezel, Math.floor(minSide / 2) - 1));
-    let thickness = opts.thickness;
-    if (thickness == null) thickness = Math.round(Math.min(Math.max(bezel * 2.2, 18), 60));
-    let blur = opts.blur;
-    if (blur == null) blur = Math.round(Math.min(Math.max((minSide - 40) / 25, 0.5), 5) * 10) / 10;
+    const thickness = opts.thickness ?? Math.round(opts.bezelWidth != null ? Math.min(Math.max(bezel * 3, 18), 120) : m.thickness);
     return {
       id,
       width: w,
@@ -179,11 +224,14 @@ export function applyGlass(el, options = {}) {
       thickness,
       ior: opts.ior,
       surface: opts.surface,
-      blur,
-      saturation: opts.saturation,
-      specular: opts.specular,
+      blur: opts.blur ?? m.blur,
+      saturation: opts.saturation ?? m.saturation,
+      specular: opts.specular ?? m.specular,
       lightAngle: opts.lightAngle,
-      chromatic: opts.chromatic,
+      chromatic: opts.chromatic ?? m.chromatic,
+      rimAmbient: m.rimAmbient,
+      rimLine: m.rimLine,
+      shade: opts.shade ?? m.shade,
     };
   }
 

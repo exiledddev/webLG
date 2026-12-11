@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>webLG — prototype 0.1</title>
+<title>webLG — prototype 0.2</title>
 <link rel="stylesheet" href="../src/liquid-glass.css">
 <link rel="stylesheet" href="assets/demo.css">
 <style>
@@ -186,10 +186,11 @@
   <div class="page">
     <header class="hero">
       <div class="lg lg-card hero__intro" data-glass>
-        <h1>webLG <span>— prototype 0.1</span></h1>
+        <h1>webLG <span>— prototype 0.2</span></h1>
         <p>Liquid glass for the web: real edge refraction from a physical height profile, specular rims and adaptive tint. Every surface on this page is a live component.</p>
       </div>
       <nav aria-label="Mockups">
+        <a class="lg lg-pill" data-glass href="showcase.html"><i data-icon="sparkle"></i>Showcase</a>
         <a class="lg lg-pill" data-glass href="phone.html"><i data-icon="phone"></i>Phone</a>
         <a class="lg lg-pill" data-glass href="music.html"><i data-icon="music"></i>Music</a>
         <a class="lg lg-pill" data-glass href="dark.html"><i data-icon="moon"></i>Dark</a>
@@ -348,6 +349,12 @@
             <input id="p-blur" type="range" min="0" max="20" step="0.5" value="2" data-key="blur"></div>
           <div class="ctl"><label for="p-spec">Specular</label><output id="o-spec"></output>
             <input id="p-spec" type="range" min="0" max="1" step="0.01" value="0.6" data-key="specular"></div>
+          <div class="ctl" style="grid-template-columns:1fr"><label for="p-material">Material</label>
+            <select id="p-material">
+              <option value="clear" selected>Clear (thick glass)</option>
+              <option value="frosted">Frosted (0.1 look)</option>
+            </select>
+          </div>
           <div class="ctl" style="grid-template-columns:1fr"><label for="p-surface">Surface</label>
             <select id="p-surface" data-key="surface">
               <option value="convexSquircle" selected>Convex squircle</option>
@@ -382,7 +389,7 @@
       </div>
     </aside>
 
-    <footer class="foot">webLG prototype 0.1 · All names and data on these pages are fictional.</footer>
+    <footer class="foot">webLG prototype 0.2 · All names and data on these pages are fictional.</footer>
   </div>
 
   <script type="module" src="assets/icons.js"></script>
@@ -403,7 +410,7 @@
     const inputs = [...document.querySelectorAll('.panel [data-key]')];
     // Keys whose runtime default is null = "derive from element size". Until the user
     // touches those sliders we leave them on auto so every surface keeps its own sizing.
-    const AUTO = new Set(['bezelWidth', 'thickness', 'blur']);
+    const AUTO = new Set(['bezelWidth', 'thickness', 'blur', 'specular']);
     const touched = new Set();
     const defaults = Object.fromEntries(inputs.map((i) => [i.id, i.value]));
     const fmt = (el) => {
@@ -433,6 +440,10 @@
       fmt(i);
       i.addEventListener('input', () => { touched.add(i.dataset.key); fmt(i); push(); });
     });
+    // Material is a page-wide attribute: CSS tokens and the runtime presets both read
+    // the nearest [data-lg-material], so set it on <body> and rebuild every surface.
+    const mat = document.getElementById('p-material');
+    mat.addEventListener('change', () => { document.body.dataset.lgMaterial = mat.value; push(); });
     document.getElementById('p-reset').addEventListener('click', () => {
       touched.clear();
       inputs.forEach((i) => { i.value = defaults[i.id]; fmt(i); });

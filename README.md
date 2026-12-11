@@ -1,8 +1,10 @@
 # webLG
 
-A liquid glass library for the web. Prototype 0.1.
+A liquid glass library for the web. Prototype 0.2.
 
 Glass surfaces bend what is behind them at their edges, using a physical height profile and Snell's law. They also get specular rim highlights, a light blur, a tint, and light/dark tones for contrast. Plain ES modules and one CSS file. No build step, no dependencies.
+
+![Clear glass showcase](docs/screenshots/showcase.jpg)
 
 ![Gallery](docs/screenshots/index.jpg)
 
@@ -42,6 +44,13 @@ Run the demos with `npm run serve` (port 5173), then open `/demo/`. Re-render th
 
 The full math is in [docs/FORMULAS.md](docs/FORMULAS.md), and the module layout is in [docs/CONTRACT.md](docs/CONTRACT.md).
 
+## Materials
+
+- **`clear`** (default since 0.2): thick, almost untinted glass. It has a wide bezel that bends the backdrop hard, almost no blur, a bright even rim, a faint dark band just inside the rim, and a slight colour fringe. It reads best over calm backdrops.
+- **`frosted`**: the 0.1 look, with a thinner bezel, more blur and more saturation. Use it over busy content.
+
+Set it with `data-lg-material="frosted"` on an element or any ancestor, or pass `material` to `applyGlass`.
+
 ## Components
 
 `.lg-pill` (`--sm`, `--lg`, `--tinted`), `.lg-circle` (`--sm`, `--tinted`), `.lg-card`, `.lg-widget` (`--wide`), `.lg-long-card` with `.lg-row`, `.lg-segmented`, `.lg-toolbar`. Use `data-lg-tone="dark"` for dark glass, or `tone: 'auto'` with a backdrop luminance hint.
@@ -51,9 +60,9 @@ The full math is in [docs/FORMULAS.md](docs/FORMULAS.md), and the module layout 
 - **Chromium (Chrome, Edge, Arc, Opera):** full refraction.
 - **Safari and Firefox:** they don't support SVG filters in `backdrop-filter`, so they get a blur, tint and highlight fallback.
 
-## Known limits in 0.1
+## Known limits in 0.2
 
 - In Chromium, glass nested inside glass refracts only the parent surface, not the page behind it.
 - `tone: 'auto'` needs a luminance hint. It doesn't sample the backdrop yet.
-- Light text on dark glass can be hard to read over very busy backgrounds.
+- Clear glass over very busy backgrounds makes text hard to read. Switch to `frosted` there, as the music mockup does.
 - Maps are rebuilt on resize, not when the device pixel ratio changes. Call `controller.rebuild()` for that.

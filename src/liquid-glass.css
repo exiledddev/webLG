@@ -8,11 +8,11 @@
   --lg-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", "SF Pro Display",
     system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-  --lg-tint: rgba(255, 255, 255, 0.16);
-  --lg-tint-hover: rgba(255, 255, 255, 0.2);
-  --lg-tint-surface: rgba(255, 255, 255, 0.24); /* cards, widgets: a touch more frost for legibility */
-  --lg-tint-dark: rgba(22, 22, 26, 0.32);
-  --lg-tint-dark-hover: rgba(40, 40, 46, 0.4);
+  --lg-tint: rgba(255, 255, 255, 0.06);
+  --lg-tint-hover: rgba(255, 255, 255, 0.12);
+  --lg-tint-surface: rgba(255, 255, 255, 0.1); /* cards, widgets: a touch more body for legibility */
+  --lg-tint-dark: rgba(255, 255, 255, 0.05); /* clear glass over dark scenes reads slightly lighter than the scene */
+  --lg-tint-dark-hover: rgba(255, 255, 255, 0.1);
   --lg-accent: #0a84ff;
   --lg-accent-tint: rgba(10, 132, 255, 0.62);
   --lg-text: #1d1d1f;
@@ -30,17 +30,32 @@
   --lg-rim: rgba(255, 255, 255, 0.35);
   --lg-rim-top: rgba(255, 255, 255, 0.5);
   --lg-edge: rgba(255, 255, 255, 0.75);
-  --lg-sheen: rgba(255, 255, 255, 0.16);
-  --lg-shadow: 0 10px 30px -6px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.08);
+  --lg-sheen: rgba(255, 255, 255, 0.08);
+  --lg-shadow: 0 24px 48px -16px rgba(0, 0, 0, 0.32), 0 6px 14px -6px rgba(0, 0, 0, 0.16);
   --lg-shadow-small: 0 4px 14px -2px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.08);
   --lg-divider: rgba(60, 60, 67, 0.18);
   --lg-focus: rgba(10, 132, 255, 0.8);
 
-  --lg-fallback-filter: blur(12px) saturate(180%);
+  --lg-fallback-filter: blur(6px) saturate(140%);
   --lg-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --lg-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --lg-dur: 0.18s;
   --lg-dur-press: 0.35s;
+}
+
+/* ------------------------------------------------------------------ materials */
+
+/* Default material is "clear" (tokens on :root above): thick, nearly untinted glass.
+   data-lg-material="frosted" on an element or any ancestor restores the 0.1 look. */
+[data-lg-material="frosted"] {
+  --lg-tint: rgba(255, 255, 255, 0.16);
+  --lg-tint-hover: rgba(255, 255, 255, 0.2);
+  --lg-tint-surface: rgba(255, 255, 255, 0.24);
+  --lg-tint-dark: rgba(22, 22, 26, 0.32);
+  --lg-tint-dark-hover: rgba(40, 40, 46, 0.4);
+  --lg-sheen: rgba(255, 255, 255, 0.16);
+  --lg-shadow: 0 10px 30px -6px rgba(0, 0, 0, 0.18), 0 2px 8px rgba(0, 0, 0, 0.08);
+  --lg-fallback-filter: blur(12px) saturate(180%);
 }
 
 /* ------------------------------------------------------------------ base */

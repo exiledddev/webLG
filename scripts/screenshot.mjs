@@ -22,6 +22,7 @@ async function loadPlaywright() {
 }
 
 const PAGES = [
+  { name: 'showcase', path: 'demo/showcase.html', viewport: { width: 1440, height: 900 } },
   { name: 'index', path: 'demo/index.html', viewport: { width: 1440, height: 900 } },
   { name: 'phone', path: 'demo/phone.html', viewport: { width: 1000, height: 1000 } },
   { name: 'music', path: 'demo/music.html', viewport: { width: 1440, height: 900 } },
