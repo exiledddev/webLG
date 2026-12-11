@@ -1,0 +1,11 @@
+{
+  "name": "weblg",
+  "version": "0.2.0",
+  "description": "Apple-style liquid glass for the web: SVG-filter refraction, specular rims and adaptive tint.",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "screenshots": "node scripts/screenshot.mjs",
+    "serve": "node scripts/serve.mjs"
+  }
+}

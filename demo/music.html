@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>webLG — Music mockup</title>
+<link rel="stylesheet" href="../src/liquid-glass.css">
+<link rel="stylesheet" href="assets/demo.css">
+<style>
+  html, body { height: 100%; overflow: hidden; }
+  body { background: #1b1424; position: relative; }
+  .stage { position: fixed; inset: 0; overflow: hidden; z-index: 0; }
+
+  /* ---------- album-art wall ---------- */
+  .wall {
+    position: absolute; inset: -40px; z-index: 0;
+    display: grid; grid-template-columns: repeat(auto-fill, 150px); grid-auto-rows: 150px; gap: 10px;
+    transform: rotate(-4deg) scale(1.08);
+  }
+  .tile { border-radius: 10px; position: relative; overflow: hidden; }
+  .tile::after {
+    content: attr(data-t); position: absolute; left: 10px; bottom: 8px; right: 10px;
+    font-weight: 800; font-size: 17px; line-height: 1; letter-spacing: -.02em; color: rgba(255,255,255,.92);
+    text-transform: uppercase;
+  }
+  /* art styles */
+  .a1 { background: radial-gradient(circle at 30% 35%, #ffd60a 0 22%, transparent 23%), linear-gradient(135deg, #ff375f, #ff9f0a); }
+  .a2 { background: repeating-linear-gradient(0deg, #0a84ff 0 12px, #64d2ff 12px 24px); }
+  .a3 { background: conic-gradient(from 45deg, #bf5af2, #ff375f, #ffd60a, #30d158, #0a84ff, #bf5af2); }
+  .a4 { background: radial-gradient(circle, #fff 0 4px, transparent 5px) 0 0 / 20px 20px, #ff2d55; }
+  .a5, .a7 { position: relative; overflow: hidden; }
+  .a5 { background: linear-gradient(#111 0 50%, #ffd60a 50%); }
+  .a5::before { content: ""; position: absolute; inset: 25%; border-radius: 50%; background: #ff375f; }
+  .a6 { background: repeating-radial-gradient(circle at 0 100%, #30d158 0 10px, #0b3d2c 10px 20px); }
+  .a7 { background: linear-gradient(160deg, #5e5ce6, #1c1c3a); }
+  .a7::before { content: ""; position: absolute; left: 20%; top: 18%; width: 60%; height: 60%; background: #64d2ff; transform: rotate(45deg); }
+  .a8 { background: conic-gradient(#ff9f0a 25%, #fff 0 50%, #ff9f0a 0 75%, #fff 0) 0 0 / 30px 30px; }
+  .a9 { background: linear-gradient(90deg, #ff006e 0 33%, #fb5607 0 66%, #ffbe0b 0); }
+  .a10 { background: radial-gradient(circle at 50% 120%, #ffd60a 0 30%, #ff375f 31% 45%, #5e5ce6 46% 60%, #0b0b2a 61%); }
+  .a11 { background: repeating-linear-gradient(45deg, #000 0 10px, #fff 10px 20px); }
+  .a12 { background: linear-gradient(135deg, #00f5d4, #00bbf9 50%, #9b5de5); }
+
+  /* ---------- app window chrome ---------- */
+  .app {
+    position: relative; z-index: 1; height: 100vh;
+    display: grid; grid-template-columns: 268px 1fr; gap: 20px; padding: 20px 20px 116px;
+    color: #fff;
+  }
+
+  .sidebar { display: flex; flex-direction: column; gap: 0; padding: 14px 10px; height: 100%; overflow: hidden; }
+  .traffic { display: flex; gap: 8px; padding: 6px 10px 16px; }
+  .traffic span { width: 12px; height: 12px; border-radius: 50%; }
+  .side-search { margin: 0 6px 14px; justify-content: flex-start; }
+  .side-h { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .6; padding: 14px 12px 6px; }
+  .sidebar .lg-row { padding: 9px 12px; border-radius: 12px; font-size: 14px; font-weight: 500; }
+  .sidebar .lg-row svg.ic { width: 18px; height: 18px; color: #ff6482; }
+  .sidebar .lg-row.is-active { background: rgba(255,255,255,.22); }
+  .sidebar .pl-dot { width: 18px; height: 18px; border-radius: 5px; flex: none; }
+
+  .main { display: flex; flex-direction: column; gap: 22px; min-width: 0; overflow: hidden; }
+  .main-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .main-top h1 {
+    margin: 0 12px 0 4px; font-size: 40px; font-weight: 800; letter-spacing: -.03em;
+    text-shadow: 0 2px 20px rgba(0,0,0,.45);
+  }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .main-top .spacer { flex: 1; }
+
+  .feature-row { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 20px; }
+  .feature .cover {
+    height: 150px; border-radius: 16px; margin: 12px 0 14px; position: relative; overflow: hidden;
+  }
+  .feature .lg-card__title { font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+  .feature .meta { display: flex; align-items: center; gap: 10px; }
+  .feature .meta .row-main { min-width: 0; }
+
+  .lower { display: grid; grid-template-columns: 1fr 170px 170px; gap: 20px; align-items: start; }
+  .tracks .lg-row { font-size: 14px; }
+  .tracks .idx { width: 22px; text-align: right; opacity: .6; font-variant-numeric: tabular-nums; }
+  .tracks .mini { width: 38px; height: 38px; border-radius: 8px; flex: none; }
+  .tracks .dur { opacity: .7; font-variant-numeric: tabular-nums; font-size: 13px; }
+
+  .stat { display: flex; flex-direction: column; justify-content: space-between; }
+  .stat .big { font-size: 42px; font-weight: 700; letter-spacing: -.03em; line-height: 1; }
+  .eq { display: flex; gap: 5px; align-items: flex-end; height: 56px; }
+  .eq span { width: 10px; border-radius: 4px; background: linear-gradient(#ff6482, #ff9f0a); }
+
+  /* ---------- now playing bar ---------- */
+  .np {
+    position: absolute; left: 308px; right: 20px; bottom: 20px; z-index: 2; height: 76px;
+    display: flex; align-items: center; gap: 14px; padding: 0 14px; color: #fff;
+  }
+  .np .art { width: 52px; height: 52px; border-radius: 10px; flex: none; }
+  .np .info { width: 220px; min-width: 0; }
+  .np .ctrls { display: flex; gap: 8px; align-items: center; }
+  .np .prog { flex: 1; display: flex; align-items: center; gap: 10px; font-size: 12px; font-variant-numeric: tabular-nums; opacity: .9; }
+  .np .bar { flex: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.28); position: relative; }
+  .np .bar::after { content: ""; position: absolute; inset: 0 58% 0 0; border-radius: 3px; background: #fff; }
+  .np .vol { display: flex; align-items: center; gap: 8px; width: 140px; }
+  .np .vol .bar::after { inset: 0 30% 0 0; }
+</style>
+</head>
+<body data-lg-material="frosted">
+  <div class="stage" aria-hidden="true"><div class="wall" id="wall"></div></div>
+
+  <div class="app">
+    <nav class="lg lg-long-card sidebar" data-glass data-lg-tone="dark" aria-label="Library">
+      <div class="traffic"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div>
+      <button class="lg lg-pill lg-pill--sm side-search" data-glass data-lg-tone="dark"><i data-icon="search"></i>Search</button>
+      <a class="lg-row is-active" href="#"><i data-icon="play"></i>Listen Now</a>
+      <a class="lg-row" href="#"><i data-icon="grid"></i>Browse</a>
+      <a class="lg-row" href="#"><i data-icon="radio"></i>Radio</a>
+      <div class="side-h">Library</div>
+      <a class="lg-row" href="#"><i data-icon="clock"></i>Recently Added</a>
+      <a class="lg-row" href="#"><i data-icon="mic"></i>Artists</a>
+      <a class="lg-row" href="#"><i data-icon="music"></i>Albums</a>
+      <a class="lg-row" href="#"><i data-icon="list"></i>Songs</a>
+      <a class="lg-row" href="#"><i data-icon="download"></i>Downloaded</a>
+      <div class="side-h">Playlists</div>
+      <a class="lg-row" href="#"><span class="pl-dot a1"></span>Golden Hour Drive</a>
+      <a class="lg-row" href="#"><span class="pl-dot a12"></span>Deep Focus Tides</a>
+      <a class="lg-row" href="#"><span class="pl-dot a3"></span>Kitchen Disco</a>
+      <a class="lg-row" href="#"><span class="pl-dot a6"></span>Forest Floor</a>
+      <a class="lg-row" href="#"><span class="pl-dot a10"></span>Late Train Home</a>
+    </nav>
+
+    <main class="main">
+      <div class="main-top">
+        <h1>Listen Now</h1>
+        <div class="chips" role="tablist">
+          <button class="lg lg-pill lg-pill--sm lg-pill--tinted" data-glass>All</button>
+          <button class="lg lg-pill lg-pill--sm" data-glass data-lg-tone="dark">Ambient</button>
+          <button class="lg lg-pill lg-pill--sm" data-glass data-lg-tone="dark">Synthwave</button>
+          <button class="lg lg-pill lg-pill--sm" data-glass data-lg-tone="dark">Jazz</button>
+          <button class="lg lg-pill lg-pill--sm" data-glass data-lg-tone="dark">Folk</button>
+          <button class="lg lg-pill lg-pill--sm" data-glass data-lg-tone="dark">Live</button>
+        </div>
+        <span class="spacer"></span>
+        <button class="lg lg-circle" data-glass data-lg-tone="dark" aria-label="Account"><i data-icon="user"></i></button>
+        <button class="lg lg-circle" data-glass data-lg-tone="dark" aria-label="Settings"><i data-icon="settings"></i></button>
+      </div>
+
+      <div class="feature-row">
+        <article class="lg lg-card feature" data-glass data-lg-tone="dark">
+          <div class="eyebrow">Top pick</div>
+          <div class="lg-card__title">Night Orchard</div>
+          <div class="cover a10"></div>
+          <div class="meta">
+            <div class="row-main"><div class="row-title">Mira Vale</div><div class="row-sub">12 songs · 41 min</div></div>
+            <button class="lg lg-circle" data-glass data-lg-tone="dark" aria-label="Like"><i data-icon="heart"></i></button>
+            <button class="lg lg-pill lg-pill--tinted" data-glass><i data-icon="play"></i>Play</button>
+          </div>
+        </article>
+        <article class="lg lg-card feature" data-glass data-lg-tone="dark">
+          <div class="eyebrow">New release</div>
+          <div class="lg-card__title">Copper Wires</div>
+          <div class="cover a9"></div>
+          <div class="meta">
+            <div class="row-main"><div class="row-title">The Lowland Static</div><div class="row-sub">EP · 6 songs</div></div>
+            <button class="lg lg-circle" data-glass data-lg-tone="dark" aria-label="Play"><i data-icon="play"></i></button>
+          </div>
+        </article>
+        <article class="lg lg-card feature" data-glass data-lg-tone="dark">
+          <div class="eyebrow">Station</div>
+          <div class="lg-card__title">Harbor FM</div>
+          <div class="cover a2"></div>
+          <div class="meta">
+            <div class="row-main"><div class="row-title">Live from Pier 9</div><div class="row-sub">Coastal indie, all day</div></div>
+            <button class="lg lg-circle" data-glass data-lg-tone="dark" aria-label="Play"><i data-icon="radio"></i></button>
+          </div>
+        </article>
+      </div>
+
+      <div class="lower">
+        <div class="lg lg-long-card tracks" data-glass data-lg-tone="dark">
+          <div class="lg-row"><span class="idx">1</span><span class="mini a1"></span><div class="row-main"><div class="row-title">Paper Satellites</div><div class="row-sub">Mira Vale</div></div><span class="dur">3:35</span><i data-icon="more"></i></div>
+          <div class="lg-row"><span class="idx">2</span><span class="mini a3"></span><div class="row-main"><div class="row-title">Velvet Interstate</div><div class="row-sub">Juno &amp; the Quiet Hours</div></div><span class="dur">4:02</span><i data-icon="more"></i></div>
+          <div class="lg-row"><span class="idx">3</span><span class="mini a7"></span><div class="row-main"><div class="row-title">Glasshouse</div><div class="row-sub">Petra Lindqvist</div></div><span class="dur">2:58</span><i data-icon="more"></i></div>
+          <div class="lg-row"><span class="idx">4</span><span class="mini a6"></span><div class="row-main"><div class="row-title">Moss &amp; Mercury</div><div class="row-sub">Fernhollow</div></div><span class="dur">5:11</span><i data-icon="more"></i></div>
+        </div>
+        <div class="lg lg-widget stat" data-glass data-lg-tone="dark">
+          <div class="eyebrow">This week</div>
+          <div><div class="big num">14.2h</div><div class="row-sub">listening time</div></div>
+        </div>
+        <div class="lg lg-widget stat" data-glass data-lg-tone="dark">
+          <div class="eyebrow">Your sound</div>
+          <div class="eq"><span style="height:40%"></span><span style="height:75%"></span><span style="height:100%"></span><span style="height:60%"></span><span style="height:85%"></span><span style="height:45%"></span><span style="height:70%"></span></div>
+          <div class="row-title">Warm synth</div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="lg lg-toolbar np" data-glass data-lg-tone="dark">
+    <span class="art a10"></span>
+    <div class="info"><div class="row-title">Paper Satellites</div><div class="row-sub">Mira Vale — Night Orchard</div></div>
+    <div class="ctrls">
+      <button class="lg lg-circle lg-circle--sm" data-glass data-lg-tone="dark" aria-label="Shuffle"><i data-icon="shuffle"></i></button>
+      <button class="lg lg-circle" data-glass data-lg-tone="dark" aria-label="Previous"><i data-icon="prev"></i></button>
+      <button class="lg lg-circle" data-glass data-lg-tone="dark" aria-label="Pause" style="width:52px;height:52px"><i data-icon="pause"></i></button>
+      <button class="lg lg-circle" data-glass data-lg-tone="dark" aria-label="Next"><i data-icon="next"></i></button>
+      <button class="lg lg-circle lg-circle--sm" data-glass data-lg-tone="dark" aria-label="Repeat"><i data-icon="repeat"></i></button>
+    </div>
+    <div class="prog"><span>1:24</span><span class="bar"></span><span>3:35</span></div>
+    <button class="lg lg-pill lg-pill--sm" data-glass data-lg-tone="dark"><i data-icon="list"></i>Lyrics</button>
+    <div class="vol"><i data-icon="volume"></i><span class="bar"></span></div>
+    <button class="lg lg-circle lg-circle--sm" data-glass data-lg-tone="dark" aria-label="AirPlay"><i data-icon="airplay"></i></button>
+  </div>
+
+  <script>
+    // Album wall: fictional covers, pure CSS art.
+    (function () {
+      const titles = ['Neon Tide', 'Lowland', 'Cosmo', 'Saltwater', 'Echo Park', 'Fern', 'Kite', 'Vapor', 'Citrus', 'Dusk', 'Static', 'Prism',
+        'Halcyon', 'Ember', 'Orbit', 'Velvet', 'Atlas', 'Mono', 'Bloom', 'Drift', 'Pulse', 'Lumen', 'Tangerine', 'Glacier'];
+      const wall = document.getElementById('wall');
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < 132; i++) {
+        const d = document.createElement('div');
+        d.className = `tile a${((i * 7) % 12) + 1}`;
+        if (i % 3 === 0) d.dataset.t = titles[i % titles.length];
+        frag.appendChild(d);
+      }
+      wall.appendChild(frag);
+    })();
+  </script>
+  <script type="module" src="assets/icons.js"></script>
+  <script type="module">
+    import { autoGlass } from '../src/index.js';
+    window.lg = autoGlass();
+  </script>
+</body>
+</html>
