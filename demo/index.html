@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>webLG — prototype 0.1</title>
+<link rel="stylesheet" href="../src/liquid-glass.css">
+<link rel="stylesheet" href="assets/demo.css">
+<style>
+  body {
+    position: relative;
+    overflow-x: hidden;
+    background: #f3efe8;
+  }
+
+  /* ---------- busy background ---------- */
+  .bg {
+    position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+    background:
+      radial-gradient(circle at 12% 8%, #ff5f6d 0 12%, transparent 30%),
+      radial-gradient(circle at 88% 4%, #ffc371 0 10%, transparent 28%),
+      radial-gradient(circle at 70% 38%, #3a7bd5 0 8%, transparent 26%),
+      radial-gradient(circle at 18% 52%, #00d2a8 0 9%, transparent 27%),
+      radial-gradient(circle at 92% 70%, #b06ab3 0 10%, transparent 30%),
+      radial-gradient(circle at 30% 92%, #f7971e 0 10%, transparent 30%),
+      linear-gradient(160deg, #fdf6ec 0%, #e9f0ff 45%, #fff0f5 100%);
+  }
+  .bg::before {
+    /* fine grid — refraction bends these lines visibly */
+    content: ""; position: absolute; inset: 0;
+    background:
+      repeating-linear-gradient(0deg, rgba(20,20,40,.13) 0 1px, transparent 1px 32px),
+      repeating-linear-gradient(90deg, rgba(20,20,40,.13) 0 1px, transparent 1px 32px);
+  }
+  .bg__word {
+    position: absolute; left: -2vw; white-space: nowrap;
+    font-weight: 900; letter-spacing: -.05em; line-height: .8;
+    font-size: 21vw; color: transparent;
+    background: linear-gradient(90deg, #ff2d55, #ff9500, #ffcc00, #34c759, #00c7be, #007aff, #af52de, #ff2d55);
+    -webkit-background-clip: text; background-clip: text;
+    opacity: .9;
+  }
+  .bg__word--1 { top: 60px; }
+  .bg__word--2 { top: 1180px; background: linear-gradient(90deg, #5856d6, #ff2d55, #ff9500); -webkit-background-clip: text; background-clip: text; }
+  .bg__word--3 { top: 2150px; }
+  .bg__stripes {
+    position: absolute; width: 1500px; height: 110px; left: -60px; top: 800px;
+    transform: rotate(-2deg);
+    background: repeating-linear-gradient(90deg, #2c2c54 0 18px, #ffd60a 18px 36px);
+    opacity: .55;
+  }
+  .bg__stripes--2 { top: 1520px; height: 140px; opacity: .85; transform: rotate(3deg); background: repeating-linear-gradient(90deg, #ff375f 0 22px, #fff 22px 44px, #0a84ff 44px 66px, #fff 66px 88px); }
+  .bg__dots {
+    position: absolute; right: -40px; top: 420px; width: 520px; height: 520px; border-radius: 50%;
+    background: radial-gradient(circle, #1c1c1e 0 5px, transparent 6px) 0 0 / 26px 26px;
+    opacity: .5;
+  }
+  .bg__checker {
+    position: absolute; left: 330px; top: 556px; width: 480px; height: 110px; transform: rotate(-3deg);
+    background: conic-gradient(#00c7be 25%, #fff 0 50%, #00c7be 0 75%, #fff 0) 0 0 / 40px 40px;
+    border-radius: 40px; opacity: .85;
+  }
+  .bg svg { position: absolute; }
+
+  /* ---------- page layout ---------- */
+  .page {
+    position: relative; z-index: 1;
+    max-width: 1240px; margin: 0 auto; padding: 56px 40px 120px;
+    display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px;
+    align-items: start;
+  }
+  header.hero { grid-column: 1 / -1; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .hero h1 {
+    margin: 0; font-size: 64px; letter-spacing: -.035em; line-height: 1; font-weight: 800;
+    color: #0b0b12;
+  }
+  .hero h1 span { font-weight: 300; opacity: .55; }
+  .hero p { margin: 14px 0 0; font-size: 19px; max-width: 560px; color: #26262e; }
+  .hero__intro {
+    padding: 28px 32px;
+  }
+  .hero nav { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  main.gallery { display: flex; flex-direction: column; gap: 56px; }
+  .section h2 {
+    margin: 0 0 6px; font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #1d1d27;
+  }
+  .section .desc { margin: 0 0 20px; font-size: 15px; color: #2b2b35; max-width: 560px; }
+  .demo-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+
+  .cards-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, 170px); gap: 20px; align-items: start;
+  }
+  .cards-grid .lg-card { grid-column: span 2; }
+  .cards-grid .lg-widget--wide { grid-column: span 2; }
+
+  /* widget internals */
+  .w-weather { display: flex; flex-direction: column; justify-content: space-between; }
+  .w-weather .city { font-weight: 600; font-size: 15px; }
+  .w-weather .temp { font-size: 46px; font-weight: 300; letter-spacing: -.03em; line-height: 1; margin-top: 4px; }
+  .w-weather .cond { font-size: 13px; font-weight: 600; display: flex; gap: 6px; align-items: center; }
+  .w-weather .hl { font-size: 13px; opacity: .7; }
+
+  .w-forecast { display: flex; flex-direction: column; gap: 10px; }
+  .forecast { display: flex; justify-content: space-between; text-align: center; font-size: 13px; }
+  .forecast div { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .forecast b { font-weight: 600; font-size: 15px; }
+
+  .w-ring { display: grid; place-items: center; text-align: center; }
+  .ring { width: 96px; height: 96px; }
+
+  .card-figure {
+    height: 110px; border-radius: 16px; margin: 14px 0;
+    background:
+      radial-gradient(circle at 30% 40%, #ffd60a 0 18%, transparent 19%),
+      linear-gradient(135deg, #ff375f, #5e5ce6 60%, #0a84ff);
+  }
+  .card-actions { display: flex; gap: 10px; align-items: center; }
+  .card-actions .spacer { flex: 1; }
+
+  .long-wrap { grid-column: 1 / -1; }
+
+  /* ---------- control panel ---------- */
+  aside.panel { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .panel .lg-card__title { display: flex; align-items: center; gap: 8px; }
+  .ctl { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; align-items: center; margin: 12px 0; }
+  .ctl label { font-size: 13px; font-weight: 600; }
+  .ctl output { font-size: 12px; font-variant-numeric: tabular-nums; opacity: .7; min-width: 36px; text-align: right; }
+  .ctl input[type=range] { grid-column: 1 / -1; width: 100%; }
+  input[type=range] {
+    -webkit-appearance: none; appearance: none; height: 6px; border-radius: 3px;
+    background: rgba(0,0,0,.14); outline: none; margin: 6px 0;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.3), 0 0 0 .5px rgba(0,0,0,.1);
+    cursor: pointer;
+  }
+  .panel select {
+    font: inherit; font-size: 14px; width: 100%; padding: 8px 10px; border-radius: 12px;
+    border: 1px solid rgba(0,0,0,.12); background: rgba(255,255,255,.55); color: inherit;
+  }
+  .panel .seg-surface { width: 100%; }
+  .panel .hint { font-size: 12px; opacity: .65; margin: 10px 0 0; }
+
+  /* ---------- draggable lens ---------- */
+  .lens {
+    position: absolute; z-index: 5; width: 220px; height: 220px; border-radius: 50%;
+    left: 1000px; top: 1090px; cursor: grab; touch-action: none; user-select: none;
+    display: grid; place-items: center;
+  }
+  .lens:active { cursor: grabbing; }
+  .lens__label { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .55; }
+
+  footer.foot { grid-column: 1 / -1; font-size: 13px; color: #33333d; }
+</style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <div class="bg__word bg__word--1">Liquid Glass</div>
+    <div class="bg__stripes"></div>
+    <div class="bg__dots"></div>
+    <div class="bg__word bg__word--2">Refract</div>
+    <div class="bg__checker"></div>
+    <div class="bg__stripes bg__stripes--2"></div>
+    <div class="bg__word bg__word--3">webLG 0.1</div>
+    <svg width="460" height="460" viewBox="0 0 460 460" style="left:58%;top:980px">
+      <g fill="none" stroke-width="14">
+        <circle cx="230" cy="230" r="210" stroke="#ff2d55"/>
+        <circle cx="230" cy="230" r="170" stroke="#ff9500"/>
+        <circle cx="230" cy="230" r="130" stroke="#ffcc00"/>
+        <circle cx="230" cy="230" r="90" stroke="#34c759"/>
+        <circle cx="230" cy="230" r="50" stroke="#007aff"/>
+      </g>
+    </svg>
+    <svg width="380" height="380" viewBox="0 0 100 100" style="left:-60px;top:560px">
+      <polygon points="50,4 96,96 4,96" fill="#5e5ce6" opacity=".8"/>
+      <polygon points="50,30 78,86 22,86" fill="#64d2ff"/>
+    </svg>
+  </div>
+
+  <div class="lens lg" data-glass data-lg-bezel="40" id="lens" aria-label="Draggable glass lens">
+    <span class="lens__label">drag me</span>
+  </div>
+
+  <div class="page">
+    <header class="hero">
+      <div class="lg lg-card hero__intro" data-glass>
+        <h1>webLG <span>— prototype 0.1</span></h1>
+        <p>Liquid glass for the web: real edge refraction from a physical height profile, specular rims and adaptive tint. Every surface on this page is a live component.</p>
+      </div>
+      <nav aria-label="Mockups">
+        <a class="lg lg-pill" data-glass href="phone.html"><i data-icon="phone"></i>Phone</a>
+        <a class="lg lg-pill" data-glass href="music.html"><i data-icon="music"></i>Music</a>
+        <a class="lg lg-pill" data-glass href="dark.html"><i data-icon="moon"></i>Dark</a>
+      </nav>
+    </header>
+
+    <main class="gallery">
+      <section class="section">
+        <h2>Pill buttons</h2>
+        <p class="desc">Capsule buttons in three sizes, plus an accent-tinted variant for primary actions.</p>
+        <div class="demo-row">
+          <button class="lg lg-pill lg-pill--sm" data-glass><i data-icon="plus"></i>Small</button>
+          <button class="lg lg-pill" data-glass>Default</button>
+          <button class="lg lg-pill" data-glass><i data-icon="share"></i>Share</button>
+          <button class="lg lg-pill lg-pill--lg" data-glass><i data-icon="sparkle"></i>Large pill</button>
+          <button class="lg lg-pill lg-pill--tinted" data-glass><i data-icon="check"></i>Tinted</button>
+          <button class="lg lg-pill lg-pill--lg lg-pill--tinted" data-glass>Continue</button>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Circular buttons</h2>
+        <p class="desc">44&nbsp;px icon buttons and a compact 32&nbsp;px size.</p>
+        <div class="demo-row">
+          <button class="lg lg-circle" data-glass aria-label="Play"><i data-icon="play"></i></button>
+          <button class="lg lg-circle" data-glass aria-label="Pause"><i data-icon="pause"></i></button>
+          <button class="lg lg-circle" data-glass aria-label="Add"><i data-icon="plus"></i></button>
+          <button class="lg lg-circle" data-glass aria-label="Like"><i data-icon="heart"></i></button>
+          <button class="lg lg-circle" data-glass aria-label="Share"><i data-icon="share"></i></button>
+          <button class="lg lg-circle" data-glass aria-label="Settings"><i data-icon="settings"></i></button>
+          <button class="lg lg-circle" data-glass aria-label="Search"><i data-icon="search"></i></button>
+          <span style="width:12px"></span>
+          <button class="lg lg-circle lg-circle--sm" data-glass aria-label="Close"><i data-icon="close"></i></button>
+          <button class="lg lg-circle lg-circle--sm" data-glass aria-label="More"><i data-icon="more"></i></button>
+          <button class="lg lg-circle lg-circle--sm" data-glass aria-label="Next"><i data-icon="chevron"></i></button>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Segmented control &amp; toolbar</h2>
+        <p class="desc">A segmented control and a floating capsule toolbar; its icon and label buttons sit flat on one sheet of glass.</p>
+        <div class="stack" style="align-items:flex-start">
+          <div class="lg lg-segmented" data-glass role="tablist">
+            <button class="lg-segmented__item is-active" role="tab">Day</button>
+            <button class="lg-segmented__item" role="tab">Week</button>
+            <button class="lg-segmented__item" role="tab">Month</button>
+            <button class="lg-segmented__item" role="tab">Year</button>
+          </div>
+          <div class="lg lg-toolbar" data-glass>
+            <button aria-label="Back"><i data-icon="chevronLeft"></i></button>
+            <button class="is-active"><i data-icon="home"></i>Home</button>
+            <button aria-label="Search"><i data-icon="search"></i></button>
+            <button><i data-icon="plus"></i>New note</button>
+            <button aria-label="Share"><i data-icon="share"></i></button>
+            <button aria-label="More"><i data-icon="more"></i></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>Cards &amp; widgets</h2>
+        <p class="desc">Content containers: a card, a square widget, a 2×1 wide widget and a long card with list rows.</p>
+        <div class="cards-grid">
+          <article class="lg lg-card" data-glass>
+            <div class="lg-card__title" style="font-weight:700;font-size:17px">Lantern Walk</div>
+            <div class="lg-card__body">
+              <div class="row-sub" style="white-space:normal">Saturday, 7:30 PM · Old Harbor Pier</div>
+              <div class="card-figure"></div>
+              <div class="card-actions">
+                <button class="lg lg-pill lg-pill--sm lg-pill--tinted" data-glass>RSVP</button>
+                <button class="lg lg-pill lg-pill--sm" data-glass>Maybe</button>
+                <span class="spacer"></span>
+                <button class="lg lg-circle lg-circle--sm" data-glass aria-label="Share"><i data-icon="share"></i></button>
+              </div>
+            </div>
+          </article>
+
+          <div class="lg lg-widget w-weather" data-glass>
+            <div>
+              <div class="city">Marlow Bay</div>
+              <div class="temp num">21°</div>
+            </div>
+            <div>
+              <div class="cond"><i data-icon="cloudSun"></i>Partly cloudy</div>
+              <div class="hl num">H:24° L:15°</div>
+            </div>
+          </div>
+
+          <div class="lg lg-widget w-ring" data-glass>
+            <div>
+              <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(0,0,0,.12)" stroke-width="12"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#34c759" stroke-width="12" stroke-linecap="round"
+                        stroke-dasharray="188 252" transform="rotate(-90 50 50)"/>
+              </svg>
+              <div style="font-weight:700;font-size:15px;margin-top:6px" class="num">75%</div>
+              <div class="row-sub">Move goal</div>
+            </div>
+          </div>
+
+          <div class="lg lg-widget lg-widget--wide w-forecast" data-glass>
+            <div class="hstack" style="justify-content:space-between">
+              <div><div class="row-title">Fenwick Heights</div><div class="row-sub">Clear through the evening</div></div>
+              <div style="font-size:34px;font-weight:300" class="num">18°</div>
+            </div>
+            <div class="forecast num">
+              <div>Now<i data-icon="sun"></i><b>18°</b></div>
+              <div>4 PM<i data-icon="sun"></i><b>19°</b></div>
+              <div>5 PM<i data-icon="cloudSun"></i><b>17°</b></div>
+              <div>6 PM<i data-icon="cloud"></i><b>15°</b></div>
+              <div>7 PM<i data-icon="rain"></i><b>13°</b></div>
+              <div>8 PM<i data-icon="moon"></i><b>12°</b></div>
+            </div>
+          </div>
+
+          <div class="long-wrap">
+            <div class="lg lg-long-card" data-glass>
+              <div class="lg-row">
+                <span class="row-icon" style="background:#0a84ff"><i data-icon="wifi"></i></span>
+                <div class="row-main"><div class="row-title">Wi‑Fi</div><div class="row-sub">Harborline‑5G</div></div>
+                <i data-icon="chevron" style="opacity:.4"></i>
+              </div>
+              <div class="lg-row">
+                <span class="row-icon" style="background:#ff9f0a"><i data-icon="bolt"></i></span>
+                <div class="row-main"><div class="row-title">Battery</div><div class="row-sub">82% · Optimized charging on</div></div>
+                <i data-icon="chevron" style="opacity:.4"></i>
+              </div>
+              <div class="lg-row">
+                <span class="row-icon" style="background:#ff375f"><i data-icon="bell"></i></span>
+                <div class="row-main"><div class="row-title">Notifications</div><div class="row-sub">Scheduled summary at 8:00 and 18:00</div></div>
+                <span class="row-meta">3 apps</span>
+                <i data-icon="chevron" style="opacity:.4"></i>
+              </div>
+              <div class="lg-row">
+                <span class="row-icon" style="background:#5e5ce6"><i data-icon="moon"></i></span>
+                <div class="row-main"><div class="row-title">Focus</div><div class="row-sub">Reading until 21:00</div></div>
+                <i data-icon="chevron" style="opacity:.4"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="panel" aria-label="Glass parameters">
+      <div class="lg lg-card" data-glass id="panel">
+        <div class="lg-card__title" style="font-weight:700;font-size:17px"><i data-icon="sliders"></i>Glass parameters</div>
+        <div class="lg-card__body">
+          <div class="ctl"><label for="p-bezel">Bezel width</label><output id="o-bezel"></output>
+            <input id="p-bezel" type="range" min="2" max="60" step="1" value="20" data-key="bezelWidth"></div>
+          <div class="ctl"><label for="p-thick">Thickness</label><output id="o-thick"></output>
+            <input id="p-thick" type="range" min="0" max="120" step="1" value="40" data-key="thickness"></div>
+          <div class="ctl"><label for="p-ior">Index of refraction</label><output id="o-ior"></output>
+            <input id="p-ior" type="range" min="1" max="2.4" step="0.01" value="1.5" data-key="ior"></div>
+          <div class="ctl"><label for="p-blur">Blur</label><output id="o-blur"></output>
+            <input id="p-blur" type="range" min="0" max="20" step="0.5" value="2" data-key="blur"></div>
+          <div class="ctl"><label for="p-spec">Specular</label><output id="o-spec"></output>
+            <input id="p-spec" type="range" min="0" max="1" step="0.01" value="0.6" data-key="specular"></div>
+          <div class="ctl" style="grid-template-columns:1fr"><label for="p-surface">Surface</label>
+            <select id="p-surface" data-key="surface">
+              <option value="convexSquircle" selected>Convex squircle</option>
+              <option value="convexCircle">Convex circle</option>
+              <option value="concave">Concave</option>
+              <option value="lip">Lip</option>
+            </select>
+          </div>
+          <div class="hstack" style="margin-top:14px">
+            <button class="lg lg-pill lg-pill--sm" data-glass id="p-reset"><i data-icon="repeat"></i>Reset</button>
+            <span class="row-sub" id="p-count"></span>
+          </div>
+          <p class="hint">Changes call <code>controller.update()</code> on every glass element on the page.</p>
+        </div>
+      </div>
+      <div class="lg lg-long-card" data-glass>
+        <a class="lg-row" href="phone.html">
+          <span class="row-icon" style="background:#ff375f"><i data-icon="phone"></i></span>
+          <div class="row-main"><div class="row-title">Phone</div><div class="row-sub">Lock screen &amp; widgets</div></div>
+          <i data-icon="chevron" style="opacity:.4"></i>
+        </a>
+        <a class="lg-row" href="music.html">
+          <span class="row-icon" style="background:#ff9f0a"><i data-icon="music"></i></span>
+          <div class="row-main"><div class="row-title">Music</div><div class="row-sub">Desktop player</div></div>
+          <i data-icon="chevron" style="opacity:.4"></i>
+        </a>
+        <a class="lg-row" href="dark.html">
+          <span class="row-icon" style="background:#5e5ce6"><i data-icon="moon"></i></span>
+          <div class="row-main"><div class="row-title">Dark</div><div class="row-sub">Dark tone &amp; adaptive contrast</div></div>
+          <i data-icon="chevron" style="opacity:.4"></i>
+        </a>
+      </div>
+    </aside>
+
+    <footer class="foot">webLG prototype 0.1 · All names and data on these pages are fictional.</footer>
+  </div>
+
+  <script type="module" src="assets/icons.js"></script>
+  <script type="module">
+    import { autoGlass } from '../src/index.js';
+    window.lg = autoGlass();
+  </script>
+  <script type="module">
+    // Live tuning panel + draggable lens. Waits for window.lg (set by the module above).
+    const ready = () => new Promise((res) => {
+      const tick = () => (window.lg ? res(window.lg) : requestAnimationFrame(tick));
+      tick();
+    });
+    const controllers = await ready();
+    const list = Array.isArray(controllers) ? controllers : Array.from(controllers || []);
+    document.getElementById('p-count').textContent = `${list.length} surfaces`;
+
+    const inputs = [...document.querySelectorAll('.panel [data-key]')];
+    // Keys whose runtime default is null = "derive from element size". Until the user
+    // touches those sliders we leave them on auto so every surface keeps its own sizing.
+    const AUTO = new Set(['bezelWidth', 'thickness', 'blur']);
+    const touched = new Set();
+    const defaults = Object.fromEntries(inputs.map((i) => [i.id, i.value]));
+    const fmt = (el) => {
+      const out = el.parentElement.querySelector('output');
+      if (!out) return;
+      out.textContent = AUTO.has(el.dataset.key) && !touched.has(el.dataset.key) ? 'auto' : el.value;
+    };
+    const read = () => Object.fromEntries(inputs.map((i) => {
+      const k = i.dataset.key;
+      if (AUTO.has(k) && !touched.has(k)) return [k, null];
+      return [k, i.type === 'range' ? Number(i.value) : i.value];
+    }));
+    let raf = 0;
+    const push = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const opts = read();
+        for (const c of list) {
+          const o = { ...opts };
+          // the lens keeps its own wide bezel (data-lg-bezel) until bezel is touched
+          if (c.el && c.el.id === 'lens' && !touched.has('bezelWidth')) delete o.bezelWidth;
+          try { c.update(o); } catch (e) { console.warn('update failed', e); }
+        }
+      });
+    };
+    inputs.forEach((i) => {
+      fmt(i);
+      i.addEventListener('input', () => { touched.add(i.dataset.key); fmt(i); push(); });
+    });
+    document.getElementById('p-reset').addEventListener('click', () => {
+      touched.clear();
+      inputs.forEach((i) => { i.value = defaults[i.id]; fmt(i); });
+      push();
+    });
+
+    // Draggable lens
+    const lens = document.getElementById('lens');
+    let start = null;
+    lens.addEventListener('pointerdown', (e) => {
+      lens.setPointerCapture(e.pointerId);
+      start = { x: e.clientX, y: e.clientY, l: lens.offsetLeft, t: lens.offsetTop };
+    });
+    lens.addEventListener('pointermove', (e) => {
+      if (!start) return;
+      lens.style.left = `${start.l + e.clientX - start.x}px`;
+      lens.style.top = `${start.t + e.clientY - start.y}px`;
+    });
+    const end = () => { start = null; };
+    lens.addEventListener('pointerup', end);
+    lens.addEventListener('pointercancel', end);
+  </script>
+</body>
+</html>

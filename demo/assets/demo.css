@@ -1,0 +1,60 @@
+/* webLG demo layer — page layout only. Glass styling lives in ../../src/liquid-glass.css */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  color: #111;
+  min-height: 100vh;
+  line-height: 1.35;
+}
+
+a { color: inherit; text-decoration: none; }
+
+svg.ic {
+  width: 20px; height: 20px;
+  fill: none; stroke: currentColor; stroke-width: 2;
+  stroke-linecap: round; stroke-linejoin: round;
+  flex: none;
+}
+svg.ic--fill { fill: currentColor; stroke: none; }
+.lg-circle--sm svg.ic { width: 16px; height: 16px; }
+.lg-pill--sm svg.ic { width: 16px; height: 16px; }
+
+/* Background helpers ------------------------------------------------------ */
+.bg-layer {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden;
+  pointer-events: none;
+}
+.bg-layer > svg { width: 100%; height: 100%; display: block; }
+
+/* Generic text helpers ---------------------------------------------------- */
+.eyebrow {
+  font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  opacity: .7;
+}
+.muted { opacity: .65; }
+.num { font-variant-numeric: tabular-nums; }
+
+.row-icon {
+  width: 30px; height: 30px; border-radius: 8px; flex: none;
+  display: grid; place-items: center; color: #fff;
+}
+.row-icon svg.ic { width: 17px; height: 17px; }
+
+.row-main { flex: 1; min-width: 0; }
+.row-title { font-weight: 600; font-size: 15px; }
+.row-sub { font-size: 13px; opacity: .65; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row-meta { font-size: 13px; opacity: .6; white-space: nowrap; }
+
+/* ensure rows lay out even if the library doesn't set display */
+.lg-row { display: flex; align-items: center; gap: 12px; }
+
+/* Layout --------------------------------------------------------------- */
+.stack { display: flex; flex-direction: column; gap: 16px; }
+.hstack { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }

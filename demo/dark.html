@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>webLG — Dark tone</title>
+<link rel="stylesheet" href="../src/liquid-glass.css">
+<link rel="stylesheet" href="assets/demo.css">
+<style>
+  body { background: #05040c; color: #f5f5f7; position: relative; overflow-x: hidden; }
+
+  /* ---------- night scene background ---------- */
+  .scene { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, rgba(120, 40, 255, .55), transparent 70%),
+      radial-gradient(ellipse 50% 35% at 85% 18%, rgba(0, 200, 255, .45), transparent 70%),
+      radial-gradient(ellipse 70% 30% at 50% 100%, rgba(255, 30, 120, .45), transparent 70%),
+      linear-gradient(180deg, #070616 0%, #120a2e 40%, #1a0c24 70%, #07050f 100%);
+  }
+  .scene svg { position: absolute; left: 0; width: 100%; }
+  .aurora { top: 0; height: 620px; }
+  .city { bottom: 0; height: 520px; }
+  .grid-floor {
+    position: absolute; left: -20%; right: -20%; bottom: -10px; height: 360px;
+    background:
+      repeating-linear-gradient(90deg, rgba(255, 45, 200, .55) 0 2px, transparent 2px 70px),
+      repeating-linear-gradient(0deg, rgba(255, 45, 200, .55) 0 2px, transparent 2px 40px);
+    transform: perspective(380px) rotateX(58deg); transform-origin: bottom;
+    mask-image: linear-gradient(transparent, #000 60%);
+    -webkit-mask-image: linear-gradient(transparent, #000 60%);
+  }
+  .neon-word {
+    position: absolute; top: 470px; left: 50%; transform: translateX(-50%);
+    font-size: 200px; font-weight: 900; letter-spacing: -.04em; white-space: nowrap;
+    color: transparent; -webkit-text-stroke: 3px #ff3df0;
+    text-shadow: 0 0 30px rgba(255, 61, 240, .8), 0 0 80px rgba(255, 61, 240, .5);
+  }
+  .bokeh span { position: absolute; border-radius: 50%; filter: blur(1px); }
+
+  /* ---------- layout ---------- */
+  .page { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 48px 40px 120px; display: flex; flex-direction: column; gap: 40px; }
+  .top { display: flex; align-items: center; gap: 14px; }
+  .top h1 { margin: 0; font-size: 52px; font-weight: 800; letter-spacing: -.035em; flex: 1; text-shadow: 0 2px 30px rgba(120, 40, 255, .6); }
+  .top h1 span { font-weight: 300; opacity: .6; }
+  .lede { margin: -24px 0 0; max-width: 640px; font-size: 18px; color: rgba(245, 245, 247, .82); }
+
+  .grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px; align-items: start; }
+  .span2 { grid-column: span 2; }
+  .span3 { grid-column: span 3; }
+  .span4 { grid-column: span 4; }
+  .span6 { grid-column: 1 / -1; }
+
+  .label { font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .65; margin-bottom: 12px; }
+  .demo-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+  .now { display: flex; flex-direction: column; gap: 14px; }
+  .now .cover { height: 168px; border-radius: 18px;
+    background: radial-gradient(circle at 50% 115%, #ffd60a 0 26%, #ff375f 27% 40%, #bf5af2 41% 55%, #0b0b2a 56%); }
+  .now .ctrls { display: flex; justify-content: center; gap: 14px; align-items: center; }
+
+  .home-w { display: flex; flex-direction: column; justify-content: space-between; }
+  .home-w .big { font-size: 40px; font-weight: 300; letter-spacing: -.03em; line-height: 1; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tile-btn { border-radius: 14px; padding: 10px; background: rgba(255,255,255,.1); font-size: 12px; font-weight: 600; display: flex; flex-direction: column; gap: 6px; }
+  .tile-btn.on { background: rgba(255, 214, 10, .9); color: #1c1c1e; }
+
+  .chart { display: flex; align-items: flex-end; gap: 6px; height: 72px; margin-top: 10px; }
+  .chart span { flex: 1; border-radius: 4px 4px 2px 2px; background: linear-gradient(#64d2ff, #5e5ce6); }
+
+  /* adaptive strip: same components over a bright and a dark band */
+  .adaptive { display: grid; grid-template-columns: 1fr 1fr; border-radius: 32px; overflow: hidden; }
+  .adaptive > div { padding: 36px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start; min-height: 260px; }
+  .adaptive .bright {
+    background:
+      radial-gradient(circle at 80% 20%, #fff 0 12%, transparent 40%),
+      repeating-linear-gradient(45deg, #ffe066 0 18px, #ffd1e8 18px 36px);
+    color: #111;
+  }
+  .adaptive .deep {
+    background:
+      radial-gradient(circle at 20% 80%, #ff2d95 0 8%, transparent 30%),
+      repeating-linear-gradient(-45deg, #0b0d2a 0 18px, #1d1350 18px 36px);
+  }
+  .adaptive h3 { margin: 0; font-size: 15px; font-weight: 700; }
+  .adaptive p { margin: 0; font-size: 13px; opacity: .75; max-width: 380px; }
+  .adaptive .lg-card { max-width: 420px; }
+</style>
+</head>
+<body>
+  <div class="scene" aria-hidden="true">
+    <svg class="aurora" viewBox="0 0 1440 620" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="au1" x1="0" x2="1"><stop offset="0" stop-color="#00ffa3" stop-opacity="0"/><stop offset=".5" stop-color="#00ffa3" stop-opacity=".55"/><stop offset="1" stop-color="#00c8ff" stop-opacity="0"/></linearGradient>
+        <linearGradient id="au2" x1="0" x2="1"><stop offset="0" stop-color="#a100ff" stop-opacity="0"/><stop offset=".5" stop-color="#d36bff" stop-opacity=".6"/><stop offset="1" stop-color="#ff3df0" stop-opacity="0"/></linearGradient>
+      </defs>
+      <path d="M0 220 C 300 80, 600 320, 900 160 S 1300 120, 1440 200 L1440 300 C 1200 240, 1000 380, 700 280 S 200 300, 0 330 Z" fill="url(#au1)"/>
+      <path d="M0 360 C 360 260, 700 460, 1040 320 S 1380 300, 1440 340 L1440 400 C 1100 400, 800 520, 500 420 S 100 430, 0 460 Z" fill="url(#au2)"/>
+      <g fill="#fff">
+        <circle cx="120" cy="60" r="1.6"/><circle cx="260" cy="140" r="1.2"/><circle cx="420" cy="40" r="1.8"/><circle cx="610" cy="90" r="1.1"/>
+        <circle cx="780" cy="30" r="1.5"/><circle cx="940" cy="110" r="1.3"/><circle cx="1110" cy="50" r="1.9"/><circle cx="1300" cy="90" r="1.2"/>
+        <circle cx="1380" cy="30" r="1.4"/><circle cx="70" cy="180" r="1.1"/><circle cx="520" cy="190" r="1.4"/><circle cx="1210" cy="200" r="1.1"/>
+      </g>
+      <circle cx="1180" cy="120" r="56" fill="#ffe9b0"/>
+      <circle cx="1200" cy="108" r="56" fill="#120a2e"/>
+    </svg>
+    <div class="neon-word">AFTER DARK</div>
+    <div class="bokeh">
+      <span style="left:6%;top:820px;width:90px;height:90px;background:rgba(255,61,240,.5)"></span>
+      <span style="left:28%;top:1000px;width:140px;height:140px;background:rgba(0,200,255,.35)"></span>
+      <span style="left:62%;top:880px;width:70px;height:70px;background:rgba(255,214,10,.55)"></span>
+      <span style="left:82%;top:1100px;width:120px;height:120px;background:rgba(48,209,88,.4)"></span>
+      <span style="left:45%;top:300px;width:60px;height:60px;background:rgba(255,100,60,.6)"></span>
+      <span style="left:90%;top:640px;width:100px;height:100px;background:rgba(161,0,255,.5)"></span>
+    </div>
+    <div class="grid-floor"></div>
+    <svg class="city" viewBox="0 0 1440 520" preserveAspectRatio="none">
+      <defs>
+        <pattern id="win" width="18" height="22" patternUnits="userSpaceOnUse">
+          <rect width="18" height="22" fill="#0d0a1f"/>
+          <rect x="4" y="5" width="6" height="8" fill="#ffd66b" opacity=".85"/>
+        </pattern>
+        <pattern id="win2" width="16" height="20" patternUnits="userSpaceOnUse">
+          <rect width="16" height="20" fill="#0a0818"/>
+          <rect x="3" y="4" width="5" height="7" fill="#64d2ff" opacity=".7"/>
+          <rect x="9" y="4" width="5" height="7" fill="#64d2ff" opacity=".25"/>
+        </pattern>
+      </defs>
+      <rect x="20" y="210" width="120" height="310" fill="url(#win)"/>
+      <rect x="160" y="120" width="90" height="400" fill="url(#win2)"/>
+      <rect x="270" y="260" width="140" height="260" fill="url(#win)"/>
+      <rect x="430" y="170" width="80" height="350" fill="url(#win2)"/>
+      <rect x="980" y="150" width="110" height="370" fill="url(#win)"/>
+      <rect x="1110" y="240" width="90" height="280" fill="url(#win2)"/>
+      <rect x="1220" y="100" width="100" height="420" fill="url(#win)"/>
+      <rect x="1340" y="220" width="90" height="300" fill="url(#win2)"/>
+      <rect x="160" y="112" width="90" height="8" fill="#ff3df0"/>
+      <rect x="1220" y="92" width="100" height="8" fill="#00e5ff"/>
+      <rect x="430" y="162" width="80" height="8" fill="#30d158"/>
+    </svg>
+  </div>
+
+  <div class="page">
+    <div class="top">
+      <a class="lg lg-circle" data-glass data-lg-tone="dark" href="index.html" aria-label="Back to gallery"><i data-icon="chevronLeft"></i></a>
+      <h1>After Dark <span>— dark tone</span></h1>
+      <div class="lg lg-segmented" data-glass data-lg-tone="dark" role="tablist">
+        <button class="lg-segmented__item" role="tab">Light</button>
+        <button class="lg-segmented__item is-active" role="tab">Dark</button>
+        <button class="lg-segmented__item" role="tab">Auto</button>
+      </div>
+    </div>
+    <p class="lede">Every surface here uses <code>data-lg-tone="dark"</code>: a smoky tint with light text that keeps contrast over neon and night scenes, while edges still bend the light behind them.</p>
+
+    <div class="grid">
+      <div class="span3">
+        <div class="label">Pills</div>
+        <div class="demo-row">
+          <button class="lg lg-pill lg-pill--sm" data-glass data-lg-tone="dark"><i data-icon="plus"></i>Add</button>
+          <button class="lg lg-pill" data-glass data-lg-tone="dark"><i data-icon="share"></i>Share</button>
+          <button class="lg lg-pill lg-pill--lg" data-glass data-lg-tone="dark">Explore</button>
+          <button class="lg lg-pill lg-pill--tinted" data-glass data-lg-tone="dark"><i data-icon="bolt"></i>Boost</button>
+        </div>
+      </div>
+      <div class="span3">
+        <div class="label">Circles</div>
+        <div class="demo-row">
+          <button class="lg lg-circle" data-glass data-lg-tone="dark" aria-label="Play"><i data-icon="play"></i></button>
+          <button class="lg lg-circle" data-glass data-lg-tone="dark" aria-label="Like"><i data-icon="heart"></i></button>
+          <button class="lg lg-circle" data-glass data-lg-tone="dark" aria-label="Search"><i data-icon="search"></i></button>
+          <button class="lg lg-circle" data-glass data-lg-tone="dark" aria-label="Settings"><i data-icon="settings"></i></button>
+          <button class="lg lg-circle lg-circle--sm" data-glass data-lg-tone="dark" aria-label="Close"><i data-icon="close"></i></button>
+          <button class="lg lg-circle lg-circle--sm" data-glass data-lg-tone="dark" aria-label="More"><i data-icon="more"></i></button>
+        </div>
+      </div>
+
+      <article class="lg lg-card now span2" data-glass data-lg-tone="dark">
+        <div class="hstack" style="justify-content:space-between;flex-wrap:nowrap">
+          <div><div class="eyebrow">Now playing</div><div class="lg-card__title" style="font-size:19px;font-weight:700">Neon Lullaby</div></div>
+          <button class="lg lg-circle lg-circle--sm" data-glass data-lg-tone="dark" aria-label="AirPlay"><i data-icon="airplay"></i></button>
+        </div>
+        <div class="cover"></div>
+        <div class="lg-card__body row-sub">Static Bloom — Signals at 3AM</div>
+        <div class="ctrls">
+          <button class="lg lg-circle" data-glass data-lg-tone="dark" aria-label="Previous"><i data-icon="prev"></i></button>
+          <button class="lg lg-circle" data-glass data-lg-tone="dark" aria-label="Pause" style="width:56px;height:56px"><i data-icon="pause"></i></button>
+          <button class="lg lg-circle" data-glass data-lg-tone="dark" aria-label="Next"><i data-icon="next"></i></button>
+        </div>
+      </article>
+
+      <div class="span2" style="display:grid;grid-template-columns:1fr;gap:20px">
+        <div class="lg lg-widget home-w" data-glass data-lg-tone="dark" style="width:auto">
+          <div class="hstack" style="justify-content:space-between"><span class="row-title">Home</span><i data-icon="home"></i></div>
+          <div class="tiles">
+            <div class="tile-btn on"><i data-icon="sun"></i>Porch light</div>
+            <div class="tile-btn"><i data-icon="lock"></i>Front door</div>
+          </div>
+        </div>
+        <div class="lg lg-widget home-w" data-glass data-lg-tone="dark" style="width:auto">
+          <div class="eyebrow">Tonight</div>
+          <div><div class="big num">7°</div><div class="row-sub">Clear · Aurora likely after 23:00</div></div>
+        </div>
+      </div>
+
+      <div class="span2" style="display:flex;flex-direction:column;gap:20px">
+        <div class="lg lg-widget lg-widget--wide" data-glass data-lg-tone="dark" style="width:auto">
+          <div class="hstack" style="justify-content:space-between"><span class="row-title">Sleep</span><span class="row-meta num">avg 7h 12m</span></div>
+          <div class="chart"><span style="height:60%"></span><span style="height:82%"></span><span style="height:70%"></span><span style="height:95%"></span><span style="height:55%"></span><span style="height:88%"></span><span style="height:76%"></span></div>
+        </div>
+        <div class="lg lg-long-card" data-glass data-lg-tone="dark">
+          <div class="lg-row"><span class="row-icon" style="background:#5e5ce6"><i data-icon="moon"></i></span><div class="row-main"><div class="row-title">Wind Down</div><div class="row-sub">Starts at 22:30</div></div><i data-icon="chevron" style="opacity:.5"></i></div>
+          <div class="lg-row"><span class="row-icon" style="background:#ff375f"><i data-icon="bell"></i></span><div class="row-main"><div class="row-title">Alarm</div><div class="row-sub">06:45 · Weekdays</div></div><i data-icon="chevron" style="opacity:.5"></i></div>
+          <div class="lg-row"><span class="row-icon" style="background:#30d158"><i data-icon="drop"></i></span><div class="row-main"><div class="row-title">Humidifier</div><div class="row-sub">On · 45%</div></div><i data-icon="chevron" style="opacity:.5"></i></div>
+        </div>
+      </div>
+
+      <div class="span6">
+        <div class="label">Toolbar</div>
+        <div class="lg lg-toolbar" data-glass data-lg-tone="dark" style="display:inline-flex">
+          <button class="lg lg-circle" data-glass data-lg-tone="dark" aria-label="Home"><i data-icon="home"></i></button>
+          <button class="lg lg-circle" data-glass data-lg-tone="dark" aria-label="Search"><i data-icon="search"></i></button>
+          <button class="lg lg-pill lg-pill--tinted" data-glass data-lg-tone="dark"><i data-icon="camera"></i>Capture</button>
+          <button class="lg lg-circle" data-glass data-lg-tone="dark" aria-label="Library"><i data-icon="grid"></i></button>
+          <button class="lg lg-circle" data-glass data-lg-tone="dark" aria-label="Profile"><i data-icon="user"></i></button>
+        </div>
+      </div>
+
+      <div class="span6">
+        <div class="label">Adaptive contrast — <code>data-lg-tone="auto"</code></div>
+        <div class="adaptive">
+          <div class="bright">
+            <h3>Over a bright backdrop</h3>
+            <p>With <code>tone: "auto"</code> and a backdrop luminance hint (<code>data-lg-luminance="0.82"</code>), the glass picks a tint and text color that keeps contrast.</p>
+            <div class="lg lg-card" data-glass data-lg-tone="auto" data-lg-luminance="0.82">
+              <div class="lg-card__title" style="font-weight:700">Gallery opening</div>
+              <div class="lg-card__body row-sub" style="white-space:normal">Thursday 19:00 · Lindenhaus</div>
+            </div>
+            <div class="demo-row">
+              <button class="lg lg-pill" data-glass data-lg-tone="auto" data-lg-luminance="0.82"><i data-icon="calendar"></i>Add to calendar</button>
+              <button class="lg lg-circle" data-glass data-lg-tone="auto" data-lg-luminance="0.82" aria-label="Share"><i data-icon="share"></i></button>
+            </div>
+          </div>
+          <div class="deep">
+            <h3>Over a dark backdrop</h3>
+            <p>Same markup with <code>data-lg-luminance="0.04"</code>: it switches to the dark variant, with light text and a smoky tint.</p>
+            <div class="lg lg-card" data-glass data-lg-tone="auto" data-lg-luminance="0.04">
+              <div class="lg-card__title" style="font-weight:700">Gallery opening</div>
+              <div class="lg-card__body row-sub" style="white-space:normal">Thursday 19:00 · Lindenhaus</div>
+            </div>
+            <div class="demo-row">
+              <button class="lg lg-pill" data-glass data-lg-tone="auto" data-lg-luminance="0.04"><i data-icon="calendar"></i>Add to calendar</button>
+              <button class="lg lg-circle" data-glass data-lg-tone="auto" data-lg-luminance="0.04" aria-label="Share"><i data-icon="share"></i></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="assets/icons.js"></script>
+  <script type="module">
+    import { autoGlass } from '../src/index.js';
+    window.lg = autoGlass();
+  </script>
+</body>
+</html>

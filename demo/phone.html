@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>webLG — Phone mockup</title>
+<link rel="stylesheet" href="../src/liquid-glass.css">
+<link rel="stylesheet" href="assets/demo.css">
+<style>
+  body {
+    background: radial-gradient(ellipse at 50% 0%, #e9e6f2, #cfcbe0 70%);
+    display: flex; flex-direction: column; align-items: center;
+    padding: 36px 24px 48px; gap: 24px;
+  }
+  .topbar { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 860px; }
+  .topbar h1 { font-size: 20px; margin: 0; letter-spacing: -.01em; flex: 1; }
+  .topbar a.back { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: #3a3a4a; }
+
+  .phones { display: flex; gap: 56px; flex-wrap: wrap; justify-content: center; }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  figcaption { font-size: 13px; font-weight: 600; color: #55556a; letter-spacing: .02em; }
+
+  .device {
+    width: 390px; height: 844px; border-radius: 56px; position: relative; overflow: hidden;
+    box-shadow: 0 0 0 11px #111, 0 0 0 13px #3a3a3e, 0 40px 80px -20px rgba(30,20,60,.55);
+    color: #fff; isolation: isolate;
+  }
+  .wall { position: absolute; inset: 0; z-index: -1; }
+  .wall svg { width: 100%; height: 100%; display: block; }
+
+  .status {
+    height: 54px; display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 32px 0 40px; font-weight: 600; font-size: 16px;
+  }
+  .status .icons { display: flex; gap: 6px; align-items: center; }
+  .status .icons svg.ic { width: 18px; height: 18px; }
+  .island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 124px; height: 36px; border-radius: 20px; background: #000; }
+
+  /* ---- lock screen ---- */
+  .lock-date { text-align: center; margin-top: 18px; font-size: 19px; font-weight: 600; text-shadow: 0 1px 8px rgba(0,0,0,.18); }
+  .lock-time {
+    text-align: center; font-size: 104px; font-weight: 700; letter-spacing: -.03em; line-height: 1;
+    margin-top: 0; text-shadow: 0 2px 24px rgba(0,0,0,.15);
+    font-variant-numeric: tabular-nums;
+  }
+  .lock-content { position: absolute; left: 14px; right: 14px; bottom: 110px; display: flex; flex-direction: column; gap: 10px; }
+  .notif .lg-row { align-items: flex-start; }
+  .notif .row-icon { width: 38px; height: 38px; border-radius: 10px; }
+  .notif .row-icon svg.ic { width: 21px; height: 21px; }
+  .notif .row-sub { white-space: normal; opacity: .85; }
+  .notif-head { display: flex; justify-content: space-between; gap: 8px; }
+  .notif-head .row-meta { font-size: 12px; }
+
+  .player { display: flex; flex-direction: column; gap: 12px; }
+  .player__top { display: flex; gap: 12px; align-items: center; }
+  .art {
+    width: 56px; height: 56px; border-radius: 12px; flex: none;
+    background:
+      radial-gradient(circle at 70% 30%, #ffd60a 0 16%, transparent 17%),
+      repeating-linear-gradient(45deg, #ff375f 0 6px, #ff9f0a 6px 12px);
+    box-shadow: 0 4px 12px rgba(0,0,0,.2);
+  }
+  .scrub { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; opacity: .85; }
+  .scrub .bar { flex: 1; height: 5px; border-radius: 3px; background: rgba(255,255,255,.3); position: relative; overflow: hidden; }
+  .scrub .bar::after { content: ""; position: absolute; inset: 0 62% 0 0; background: rgba(255,255,255,.9); border-radius: 3px; }
+  .player__ctrls { display: flex; align-items: center; justify-content: space-between; }
+  .player__ctrls .mid { display: flex; gap: 10px; align-items: center; }
+
+  .lock-bottom { position: absolute; left: 44px; right: 44px; bottom: 34px; display: flex; justify-content: space-between; align-items: center; }
+  .lock-bottom .lg-circle { width: 50px; height: 50px; }
+  .home-ind { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.85); }
+
+  /* ---- home screen ---- */
+  .home { padding: 8px 22px 0; display: flex; flex-direction: column; gap: 22px; }
+  .widgets { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .widgets .lg-widget { width: auto; height: 158px; }
+  .widgets .lg-widget--wide { grid-column: 1 / -1; }
+
+  .wx { display: flex; flex-direction: column; justify-content: space-between; }
+  .wx .t { font-size: 44px; font-weight: 300; line-height: 1; letter-spacing: -.03em; }
+  .wx .c { font-size: 13px; font-weight: 600; display: flex; gap: 5px; align-items: center; }
+  .wx .h { font-size: 12px; opacity: .8; }
+
+  .bat { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; place-items: center; }
+  .bat .ring { width: 54px; height: 54px; position: relative; display: grid; place-items: center; }
+  .bat .ring svg.r { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .bat .ring svg.ic { width: 20px; height: 20px; }
+
+  .cal { display: grid; grid-template-columns: 96px 1fr; gap: 14px; }
+  .cal .day { font-size: 12px; font-weight: 700; text-transform: uppercase; color: #ff453a; letter-spacing: .04em; }
+  .cal .daynum { font-size: 44px; font-weight: 300; line-height: 1; letter-spacing: -.02em; }
+  .cal .left .row-sub { color: inherit; opacity: .8; white-space: normal; margin-top: 8px; }
+  .events { display: flex; flex-direction: column; gap: 8px; }
+  .ev { display: grid; grid-template-columns: 4px 1fr; gap: 8px; font-size: 13px; }
+  .ev i, .ev .bar { border-radius: 2px; }
+  .ev b { display: block; font-weight: 600; font-size: 14px; }
+  .ev span { opacity: .75; }
+
+  .apps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 0; justify-items: center; }
+  .app { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 500; text-shadow: 0 1px 4px rgba(0,0,0,.3); }
+  .app .ico {
+    width: 62px; height: 62px; border-radius: 15px; display: grid; place-items: center; color: #fff;
+    box-shadow: 0 6px 14px -6px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .app .ico svg.ic { width: 30px; height: 30px; stroke-width: 1.8; }
+
+  .search-pill { align-self: center; }
+  .dock {
+    position: absolute; left: 14px; right: 14px; bottom: 18px; height: 92px;
+    display: flex; justify-content: space-around; align-items: center; padding: 0 10px;
+    border-radius: 36px;
+  }
+  .dock .ico { width: 62px; height: 62px; border-radius: 15px; display: grid; place-items: center; color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
+  .dock .ico svg.ic { width: 30px; height: 30px; stroke-width: 1.8; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <a class="back lg lg-pill lg-pill--sm" data-glass href="index.html"><i data-icon="chevronLeft"></i>Gallery</a>
+    <h1>Phone mockup</h1>
+  </div>
+
+  <div class="phones">
+    <!-- ================= LOCK SCREEN ================= -->
+    <figure>
+      <div class="device" id="lock">
+        <div class="wall" aria-hidden="true">
+          <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="lw-bg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ff7a18"/>
+                <stop offset=".45" stop-color="#ff2e63"/>
+                <stop offset="1" stop-color="#5b2bd9"/>
+              </linearGradient>
+              <linearGradient id="lw-a" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ffe259"/><stop offset="1" stop-color="#ffa751"/>
+              </linearGradient>
+              <linearGradient id="lw-b" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#00f0ff"/><stop offset="1" stop-color="#3a47d5"/>
+              </linearGradient>
+              <linearGradient id="lw-c" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0" stop-color="#ff00a8"/><stop offset="1" stop-color="#ffb3e6"/>
+              </linearGradient>
+              <pattern id="lw-lines" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+                <rect width="7" height="14" fill="rgba(255,255,255,.22)"/>
+              </pattern>
+            </defs>
+            <rect width="390" height="844" fill="url(#lw-bg)"/>
+            <circle cx="320" cy="150" r="150" fill="url(#lw-a)"/>
+            <path d="M-40 520 C 80 380, 220 640, 430 470 L 430 900 L -40 900 Z" fill="url(#lw-b)"/>
+            <path d="M-40 640 C 120 540, 260 780, 430 640 L 430 900 L -40 900 Z" fill="url(#lw-c)" opacity=".9"/>
+            <circle cx="60" cy="330" r="110" fill="url(#lw-lines)"/>
+            <circle cx="320" cy="150" r="150" fill="url(#lw-lines)"/>
+            <g fill="none" stroke="#fff" stroke-width="3" opacity=".55">
+              <path d="M-20 420 C 100 360, 260 480, 420 400"/>
+              <path d="M-20 440 C 100 380, 260 500, 420 420"/>
+              <path d="M-20 460 C 100 400, 260 520, 420 440"/>
+            </g>
+            <g fill="#fff" opacity=".8">
+              <circle cx="40" cy="120" r="4"/><circle cx="90" cy="200" r="3"/><circle cx="200" cy="90" r="3"/>
+              <circle cx="150" cy="270" r="5"/><circle cx="350" cy="360" r="4"/><circle cx="250" cy="330" r="3"/>
+            </g>
+          </svg>
+        </div>
+        <div class="island"></div>
+        <div class="status"><span class="num">9:41</span><span class="icons"><i data-icon="signal"></i><i data-icon="wifi"></i><i data-icon="battery"></i></span></div>
+        <div class="lock-date">Friday, December 11</div>
+        <div class="lock-time">9:41</div>
+
+        <div class="lock-content">
+          <div class="lg lg-long-card notif" data-glass>
+            <div class="lg-row">
+              <span class="row-icon" style="background:#34c759"><i data-icon="message"></i></span>
+              <div class="row-main">
+                <div class="notif-head"><span class="row-title">Juniper Okafor</span><span class="row-meta">now</span></div>
+                <div class="row-sub">Found the lighthouse café — saving you a seat by the window ☕</div>
+              </div>
+            </div>
+          </div>
+          <div class="lg lg-long-card notif" data-glass>
+            <div class="lg-row">
+              <span class="row-icon" style="background:#ff9f0a"><i data-icon="bell"></i></span>
+              <div class="row-main">
+                <div class="notif-head"><span class="row-title">Tidepool</span><span class="row-meta">12m ago</span></div>
+                <div class="row-sub">Low tide at 10:18 — rock pools at Gull Point are open.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg lg-widget lg-widget--wide player" data-glass style="width:auto;height:auto">
+            <div class="player__top">
+              <div class="art"></div>
+              <div class="row-main">
+                <div class="row-title">Paper Satellites</div>
+                <div class="row-sub" style="opacity:.8">Mira Vale — Night Orchard</div>
+              </div>
+              <button class="lg lg-circle lg-circle--sm" data-glass aria-label="AirPlay"><i data-icon="airplay"></i></button>
+            </div>
+            <div class="scrub num"><span>1:24</span><span class="bar"></span><span>-2:11</span></div>
+            <div class="player__ctrls">
+              <button class="lg lg-pill lg-pill--sm" data-glass><i data-icon="list"></i>Lyrics</button>
+              <div class="mid">
+                <button class="lg lg-circle" data-glass aria-label="Previous"><i data-icon="prev"></i></button>
+                <button class="lg lg-circle" data-glass aria-label="Pause"><i data-icon="pause"></i></button>
+                <button class="lg lg-circle" data-glass aria-label="Next"><i data-icon="next"></i></button>
+              </div>
+              <button class="lg lg-circle lg-circle--sm" data-glass aria-label="Like"><i data-icon="heart"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lock-bottom">
+          <button class="lg lg-circle" data-glass aria-label="Flashlight"><i data-icon="flashlight"></i></button>
+          <button class="lg lg-circle" data-glass aria-label="Camera"><i data-icon="camera"></i></button>
+        </div>
+        <div class="home-ind"></div>
+      </div>
+      <figcaption>Lock screen</figcaption>
+    </figure>
+
+    <!-- ================= HOME SCREEN ================= -->
+    <figure>
+      <div class="device" id="home">
+        <div class="wall" aria-hidden="true">
+          <svg viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <radialGradient id="hw-bg" cx=".3" cy=".2" r="1.1">
+                <stop offset="0" stop-color="#00e5a0"/>
+                <stop offset=".35" stop-color="#0094ff"/>
+                <stop offset=".7" stop-color="#6a00ff"/>
+                <stop offset="1" stop-color="#ff0080"/>
+              </radialGradient>
+            </defs>
+            <rect width="390" height="844" fill="url(#hw-bg)"/>
+            <g fill="none" stroke-width="22">
+              <circle cx="390" cy="300" r="260" stroke="#ffde00" opacity=".9"/>
+              <circle cx="390" cy="300" r="215" stroke="#ff6a00" opacity=".9"/>
+              <circle cx="390" cy="300" r="170" stroke="#ff006e" opacity=".9"/>
+              <circle cx="390" cy="300" r="125" stroke="#fff" opacity=".7"/>
+            </g>
+            <g fill="#fff" opacity=".18">
+              <rect x="0" y="560" width="390" height="10"/><rect x="0" y="590" width="390" height="10"/>
+              <rect x="0" y="620" width="390" height="10"/><rect x="0" y="650" width="390" height="10"/>
+              <rect x="0" y="680" width="390" height="10"/><rect x="0" y="710" width="390" height="10"/>
+              <rect x="0" y="740" width="390" height="10"/><rect x="0" y="770" width="390" height="10"/>
+              <rect x="0" y="800" width="390" height="10"/>
+            </g>
+            <circle cx="40" cy="520" r="90" fill="#ffde00" opacity=".85"/>
+            <circle cx="70" cy="120" r="40" fill="#fff" opacity=".35"/>
+          </svg>
+        </div>
+        <div class="island"></div>
+        <div class="status"><span class="num">9:41</span><span class="icons"><i data-icon="signal"></i><i data-icon="wifi"></i><i data-icon="battery"></i></span></div>
+
+        <div class="home">
+          <div class="widgets">
+            <div class="lg lg-widget wx" data-glass>
+              <div>
+                <div class="row-title">Marlow Bay</div>
+                <div class="t num">21°</div>
+              </div>
+              <div>
+                <div class="c"><i data-icon="sun"></i>Sunny</div>
+                <div class="h num">H:24° L:15°</div>
+              </div>
+            </div>
+            <div class="lg lg-widget bat" data-glass>
+              <div class="ring"><svg class="r" viewBox="0 0 54 54"><circle cx="27" cy="27" r="23" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="5"/><circle cx="27" cy="27" r="23" fill="none" stroke="#30d158" stroke-width="5" stroke-dasharray="118 145" stroke-linecap="round"/></svg><i data-icon="phone"></i></div>
+              <div class="ring"><svg class="r" viewBox="0 0 54 54"><circle cx="27" cy="27" r="23" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="5"/><circle cx="27" cy="27" r="23" fill="none" stroke="#30d158" stroke-width="5" stroke-dasharray="64 145" stroke-linecap="round"/></svg><i data-icon="music"></i></div>
+              <div class="ring"><svg class="r" viewBox="0 0 54 54"><circle cx="27" cy="27" r="23" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="5"/><circle cx="27" cy="27" r="23" fill="none" stroke="#ffd60a" stroke-width="5" stroke-dasharray="30 145" stroke-linecap="round"/></svg><i data-icon="clock"></i></div>
+              <div class="ring"><svg class="r" viewBox="0 0 54 54"><circle cx="27" cy="27" r="23" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="5"/><circle cx="27" cy="27" r="23" fill="none" stroke="#30d158" stroke-width="5" stroke-dasharray="136 145" stroke-linecap="round"/></svg><i data-icon="compass"></i></div>
+            </div>
+            <div class="lg lg-widget lg-widget--wide cal" data-glass>
+              <div class="left">
+                <div class="day">Friday</div>
+                <div class="daynum">11</div>
+                <div class="row-sub">3 events today</div>
+              </div>
+              <div class="events">
+                <div class="ev"><span class="bar" style="background:#ff9f0a"></span><div><b>Pottery studio</b><span class="num">10:00 – 11:30</span></div></div>
+                <div class="ev"><span class="bar" style="background:#64d2ff"></span><div><b>Lunch with Theo</b><span class="num">12:45 – 13:30</span></div></div>
+                <div class="ev"><span class="bar" style="background:#bf5af2"></span><div><b>Choir rehearsal</b><span class="num">18:00 – 19:30</span></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="apps">
+            <div class="app"><span class="ico" style="background:linear-gradient(#5ac8fa,#007aff)"><i data-icon="cloudSun"></i></span>Skies</div>
+            <div class="app"><span class="ico" style="background:linear-gradient(#ff6482,#ff2d55)"><i data-icon="music"></i></span>Tunes</div>
+            <div class="app"><span class="ico" style="background:linear-gradient(#ffd60a,#ff9f0a)"><i data-icon="star"></i></span>Notes</div>
+            <div class="app"><span class="ico" style="background:linear-gradient(#8e8e93,#48484a)"><i data-icon="settings"></i></span>Settings</div>
+            <div class="app"><span class="ico" style="background:linear-gradient(#30d158,#248a3d)"><i data-icon="compass"></i></span>Wander</div>
+            <div class="app"><span class="ico" style="background:linear-gradient(#bf5af2,#5e5ce6)"><i data-icon="moon"></i></span>Sleep</div>
+            <div class="app"><span class="ico" style="background:linear-gradient(#ff9f0a,#ff375f)"><i data-icon="camera"></i></span>Lumen</div>
+            <div class="app"><span class="ico" style="background:linear-gradient(#64d2ff,#30b0c7)"><i data-icon="drop"></i></span>Hydrate</div>
+          </div>
+
+          <button class="lg lg-pill lg-pill--sm search-pill" data-glass><i data-icon="search"></i>Search</button>
+        </div>
+
+        <div class="lg lg-toolbar dock" data-glass>
+          <span class="ico" style="background:linear-gradient(#5ef08a,#30d158)"><i data-icon="phone"></i></span>
+          <span class="ico" style="background:linear-gradient(#5ac8fa,#0a84ff)"><i data-icon="compass"></i></span>
+          <span class="ico" style="background:linear-gradient(#5ef08a,#34c759)"><i data-icon="message"></i></span>
+          <span class="ico" style="background:linear-gradient(#ff6482,#ff375f)"><i data-icon="music"></i></span>
+        </div>
+        <div class="home-ind"></div>
+      </div>
+      <figcaption>Home screen</figcaption>
+    </figure>
+  </div>
+
+  <script type="module" src="assets/icons.js"></script>
+  <script type="module">
+    import { autoGlass } from '../src/index.js';
+    window.lg = autoGlass();
+  </script>
+</body>
+</html>
